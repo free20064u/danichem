@@ -1,0 +1,86 @@
+<!-- templates/store/cart.html -->
+{% extends 'base/public_base.html' %}
+{% block title %}Your Order Cart • Danis Chemicals{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-dc-teal mb-0">Your Order Cart</h3>
+  <a href="{% url 'store:catalog' %}" class="btn btn-outline-secondary btn-sm">← Continue Browsing</a>
+</div>
+
+{% if cart_items %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm p-3 p-md-4">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>OTC Product</th>
+              <th>Unit Price</th>
+              <th class="cart-quantity-column">Quantity</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+            <tr>
+              <td>
+                <strong>{{ item.product.name }}</strong>
+                <div class="small text-muted">{{ item.product.dosage_or_pack }}</div>
+              </td>
+              <td>GH₵ {{ item.product.unit_price }}</td>
+              <td>
+                <form method="post" action="{% url 'store:cart_update' item.product.id %}" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock_quantity }}" class="form-control form-control-sm">
+                  <button type="submit" class="btn btn-outline-success btn-sm">Update</button>
+                </form>
+              </td>
+              <td class="fw-bold text-dc-teal">GH₵ {{ item.subtotal }}</td>
+              <td class="text-end">
+                <form method="post" action="{% url 'store:cart_update' item.product.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="0">
+                  <button type="submit" class="btn btn-link text-danger btn-sm p-0" title="Remove">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold text-dc-teal mb-3">Cart Summary</h5>
+      <div class="d-flex justify-content-between mb-2">
+        <span class="text-muted">Items ({{ cart_count }})</span>
+        <span>GH₵ {{ cart_total }}</span>
+      </div>
+      <div class="d-flex justify-content-between border-top pt-3 mb-4 fs-5 fw-bold text-dc-teal">
+        <span>Estimated Total</span>
+        <span>GH₵ {{ cart_total }}</span>
+      </div>
+      <a href="{% url 'store:checkout' %}" class="btn btn-dc-emerald w-100 py-2">
+        Proceed to Checkout →
+      </a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card border-0 shadow-sm p-5 text-center">
+  <i class="bi bi-cart-x fs-1 text-muted mb-2"></i>
+  <h5 class="fw-bold">Your order cart is currently empty</h5>
+  <p class="text-muted mb-3">Browse our OTC catalog to add medicines or healthcare supplies.</p>
+  <div>
+    <a href="{% url 'store:catalog' %}" class="btn btn-dc-emerald">Explore OTC Catalog</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

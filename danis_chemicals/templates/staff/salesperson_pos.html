@@ -1,0 +1,235 @@
+<!-- templates/staff/salesperson_pos.html -->
+{% extends 'base/staff_base.html' %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4">
+    <div class="card border-0 shadow-sm p-3">
+      <div class="text-muted small">My Shift Sales Today</div>
+      <div class="fs-4 fw-bold text-dc-teal">GH₵ {{ shift_total }}</div>
+      <div class="small text-success">{{ shift_count }} walk-in transactions</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card border-0 shadow-sm p-3">
+      <div class="text-muted small">Pending Online Orders</div>
+      <div class="fs-4 fw-bold text-warning-emphasis">{{ pending_online_count }}</div>
+      <a href="{% url 'orders:online_queue' %}" class="small text-decoration-none">Open Orders Queue →</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold text-dc-teal mb-3">Quick Walk-In Sale Entry</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="medicine-picker" class="form-label fw-semibold">Select OTC Medicine</label>
+          <div class="input-group">
+            <select id="medicine-picker" class="form-select">
+              <option value="">Choose a medicine...</option>
+              {% for product in form.product.field.queryset %}
+              <option value="{{ product.pk }}">{{ product.name }} ({{ product.dosage_or_pack }})</option>
+              {% endfor %}
+            </select>
+            <button type="button" id="add-walk-in-item" class="btn btn-outline-success">
+              <i class="bi bi-plus-circle me-1"></i>Add
+            </button>
+          </div>
+          {% for error in form.product.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <div class="form-label fw-semibold">Selected Medicines</div>
+          <div id="walk-in-items" class="list-group">
+            <div id="empty-items-message" class="list-group-item text-muted small">No medicines added yet.</div>
+          </div>
+          {% for error in form.quantity.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <div class="small text-muted">Purchase total</div>
+          <div id="sale-total-price" class="fw-bold text-dc-teal" aria-live="polite">GH₵ 0.00</div>
+        </div>
+        <div class="mb-3">
+          <label for="amount-received" class="form-label fw-semibold">Amount received from customer (GH₵)</label>
+          <input type="number" id="amount-received" class="form-control" min="0" step="0.01" placeholder="Enter amount received">
+          <div class="small text-muted mt-2">Change to give</div>
+          <div id="sale-change" class="fw-semibold" aria-live="polite">Enter the amount received.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Payment Method</label>
+          {{ form.payment_method }}
+        </div>
+        <button type="submit" class="btn btn-dc-emerald w-100 py-2">
+          <i class="bi bi-check2-circle me-1"></i>Record Walk-In Sale
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-dc-teal mb-0">OTC Stock, Price & Expiry Lookup</h5>
+        <span class="badge bg-light text-muted border">Read-Only View</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead class="table-light">
+            <tr><th>Product</th><th>Price</th><th>Stock</th><th>Expiry</th></tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+            <tr>
+              <td><strong>{{ p.name }}</strong><br><small class="text-muted">{{ p.dosage_or_pack }}</small></td>
+              <td class="fw-semibold">GH₵ {{ p.unit_price }}</td>
+              <td>
+                {% if p.is_out_of_stock %}<span class="badge bg-danger">0</span>
+                {% elif p.is_low_stock %}<span class="badge bg-warning text-dark">{{ p.stock_quantity }} (Low)</span>
+                {% else %}<span class="badge bg-success-subtle text-success">{{ p.stock_quantity }}</span>{% endif %}
+              </td>
+              <td>
+                {% if p.is_expired %}<span class="badge bg-danger">Expired ({{ p.expiry_date }})</span>
+                {% elif p.is_near_expiry %}<span class="badge bg-warning text-dark">{{ p.expiry_date }}</span>
+                {% else %}<span class="text-muted small">{{ p.expiry_date }}</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if products.paginator.num_pages > 1 %}
+      <nav class="mt-3" aria-label="POS stock pages">
+        <ul class="pagination pagination-sm justify-content-center mb-0">
+          {% if products.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ products.previous_page_number }}" aria-label="Previous stock page">Previous</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">Previous</span></li>
+          {% endif %}
+          {% for page_number in products.paginator.page_range %}
+          <li class="page-item {% if products.number == page_number %}active{% endif %}">
+            <a class="page-link" href="?page={{ page_number }}" {% if products.number == page_number %}aria-current="page"{% endif %}>{{ page_number }}</a>
+          </li>
+          {% endfor %}
+          {% if products.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ products.next_page_number }}" aria-label="Next stock page">Next</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">Next</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{{ product_prices|json_script:"product-prices" }}
+<script>
+  (function () {
+    const productPrices = JSON.parse(document.getElementById('product-prices').textContent);
+    const itemsContainer = document.getElementById('walk-in-items');
+    const productPicker = document.getElementById('medicine-picker');
+    const addButton = document.getElementById('add-walk-in-item');
+    const totalPrice = document.getElementById('sale-total-price');
+    const amountReceived = document.getElementById('amount-received');
+    const changeAmount = document.getElementById('sale-change');
+    let saleTotal = 0;
+
+    function updateEmptyMessage() {
+      const emptyMessage = document.getElementById('empty-items-message');
+      emptyMessage.style.display = itemsContainer.querySelector('.walk-in-item') ? 'none' : '';
+    }
+
+    function updateTotalPrice() {
+      let total = 0;
+      itemsContainer.querySelectorAll('.walk-in-item').forEach((row) => {
+        const productId = row.querySelector('input[name="product"]').value;
+        const quantityInput = row.querySelector('input[name="quantity"]');
+        const unitPrice = productPrices[productId];
+        const quantity = Number(quantityInput.value);
+        if (unitPrice !== undefined && Number.isInteger(quantity) && quantity >= 1) {
+          total += Number(unitPrice) * quantity;
+        }
+      });
+      saleTotal = total;
+      totalPrice.textContent = `GH₵ ${total.toFixed(2)}`;
+      updateChange(total);
+    }
+
+    function updateChange(total) {
+      if (amountReceived.value === '') {
+        changeAmount.textContent = 'Enter the amount received.';
+        return;
+      }
+
+      const received = Number(amountReceived.value);
+      if (!Number.isFinite(received) || received < 0) {
+        changeAmount.textContent = 'Enter a valid amount.';
+      } else if (received < total) {
+        changeAmount.textContent = `Balance due: GH₵ ${(total - received).toFixed(2)}`;
+      } else {
+        changeAmount.textContent = `GH₵ ${(received - total).toFixed(2)}`;
+      }
+    }
+
+    function addProduct() {
+      const productId = productPicker.value;
+      if (!productId) {
+        productPicker.focus();
+        return;
+      }
+
+      const existingRow = Array.from(itemsContainer.querySelectorAll('.walk-in-item')).find(
+        (row) => row.querySelector('input[name="product"]').value === productId
+      );
+      if (existingRow) {
+        existingRow.querySelector('input[name="quantity"]').focus();
+        return;
+      }
+
+      const productOption = productPicker.options[productPicker.selectedIndex];
+      const row = document.createElement('div');
+      row.className = 'walk-in-item list-group-item d-flex justify-content-between align-items-center gap-2 small py-2';
+      row.innerHTML = `
+        <input type="hidden" name="product" value="${productId}">
+        <div class="flex-grow-1 d-flex align-items-center gap-2 pos-product-details">
+          <span class="fw-semibold text-truncate product-name"></span>
+          <span class="text-muted text-nowrap">GH₵ ${Number(productPrices[productId]).toFixed(2)} each</span>
+        </div>
+        <div class="flex-shrink-0 pos-quantity">
+          <label class="visually-hidden">Quantity</label>
+          <input type="number" name="quantity" class="form-control form-control-sm" min="1" value="1" required>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger remove-item flex-shrink-0" aria-label="Remove medicine">
+          <i class="bi bi-trash"></i>
+        </button>`;
+      row.querySelector('.product-name').textContent = productOption.textContent;
+      row.querySelector('input[name="quantity"]').addEventListener('input', updateTotalPrice);
+      row.querySelector('.remove-item').addEventListener('click', () => {
+        row.remove();
+        updateEmptyMessage();
+        updateTotalPrice();
+      });
+      itemsContainer.appendChild(row);
+      productPicker.value = '';
+      updateEmptyMessage();
+      updateTotalPrice();
+    }
+
+    addButton.addEventListener('click', addProduct);
+    productPicker.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addProduct();
+      }
+    });
+    amountReceived.addEventListener('input', () => updateChange(saleTotal));
+
+    updateEmptyMessage();
+    updateTotalPrice();
+  })();
+</script>
+{% endblock %}

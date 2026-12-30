@@ -1,0 +1,51 @@
+{% extends 'base/staff_base.html' %}
+{% block title %}Categories • Danis Chemicals{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h4 class="fw-bold text-dc-teal mb-1">Medicine Categories</h4>
+  <p class="text-muted small mb-0">Create categories to organize medicines and catalog filters.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold text-dc-teal mb-3">Add Category</h5>
+      <form method="post" action="{% url 'orders:category_add' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Category Name</label>
+          {{ category_form.name }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Icon Style</label>
+          {{ category_form.icon_class }}
+        </div>
+        <button type="submit" class="btn btn-dc-emerald w-100">
+          <i class="bi bi-folder-plus me-1"></i>Add Category
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold text-dc-teal mb-3">Existing Categories</h5>
+      <nav class="d-flex flex-wrap gap-1 mb-3" aria-label="Filter categories alphabetically">
+        <a href="{% url 'orders:admin_categories' %}" class="btn btn-sm {% if not selected_letter %}btn-dc-emerald{% else %}btn-outline-secondary{% endif %}">All</a>
+        {% for letter in alphabet %}
+          <a href="?letter={{ letter }}" class="btn btn-sm {% if selected_letter == letter %}btn-dc-emerald{% else %}btn-outline-secondary{% endif %}" {% if selected_letter == letter %}aria-current="page"{% endif %}>{{ letter }}</a>
+        {% endfor %}
+      </nav>
+      <div class="list-group list-group-flush">
+        {% for category in categories %}
+          <div class="list-group-item px-0">
+            <i class="bi {{ category.icon_class }} me-2 text-dc-teal"></i>{{ category.name }}
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">{% if selected_letter %}No categories start with {{ selected_letter }}.{% else %}No categories have been created yet.{% endif %}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

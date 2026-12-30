@@ -1,0 +1,56 @@
+<!-- templates/staff/online_orders.html -->
+{% extends 'base/staff_base.html' %}
+{% block content %}
+<div class="card border-0 shadow-sm p-4">
+  <h4 class="fw-bold text-dc-teal mb-3">Incoming Online Orders Queue</h4>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Order Ref</th>
+          <th>Customer</th>
+          <th>Items</th>
+          <th>Payment</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td class="fw-bold">{{ order.reference }}</td>
+          <td>{{ order.customer_name }}<br><small class="text-muted">{{ order.customer_phone }} • {{ order.get_fulfillment_type_display }}</small></td>
+          <td class="small">
+            {% for item in order.items.all %}
+              <div>{{ item.product.name }} × {{ item.quantity }}</div>
+            {% endfor %}
+          </td>
+          <td><span class="badge bg-light text-dark border">{{ order.get_payment_method_display }}</span></td>
+          <td class="fw-bold text-dc-teal">GH₵ {{ order.total_amount }}</td>
+          <td>
+            {% if order.status == 'PENDING' %}<span class="badge bg-warning text-dark">Pending</span>
+            {% elif order.status == 'COMPLETED' %}<span class="badge bg-success">Completed</span>
+            {% else %}<span class="badge bg-secondary">Cancelled</span>{% endif %}
+          </td>
+          <td>
+            {% if order.status == 'PENDING' %}
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="order_id" value="{{ order.id }}">
+              <button name="action" value="confirm" class="btn btn-dc-emerald btn-sm">Confirm & Deduct Stock</button>
+              <button name="action" value="cancel" class="btn btn-outline-danger btn-sm">Cancel</button>
+            </form>
+            {% else %}
+              <span class="text-muted small">Handled by {{ order.recorded_by|default:"—" }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No online orders recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

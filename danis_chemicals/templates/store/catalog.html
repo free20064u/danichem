@@ -1,0 +1,113 @@
+<!-- templates/store/catalog.html -->
+{% extends 'base/public_base.html' %}
+{% block content %}
+<div class="dc-hero p-4 p-md-5 mb-4">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <h1 class="fw-bold mb-2">Danis Chemicals</h1>
+      <p class="mb-3 opacity-90">Trusted over the counter care. Browse for geniune medicines.</p>
+      <form method="get" class="d-flex gap-2 catalog-search">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search medicine or dosage...">
+        <button class="btn btn-light fw-semibold text-dc-teal" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Category Filter Pills -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{% url 'store:catalog' %}" class="btn btn-sm {% if not selected_slug %}btn-dc-emerald{% else %}btn-outline-secondary bg-white{% endif %}">All Products</a>
+  {% for cat in categories %}
+    <a href="?category={{ cat.slug }}" class="btn btn-sm {% if selected_slug == cat.slug %}btn-dc-emerald{% else %}btn-outline-secondary bg-white{% endif %}">
+      <i class="bi {{ cat.icon_class }} me-1"></i>{{ cat.name }}
+    </a>
+  {% endfor %}
+</div>
+
+<!-- Product Grid -->
+<div class="row g-3">
+  {% for product in products %}
+  <div class="col-6 col-md-4 col-lg-3 catalog-product">
+    <div class="card h-100 product-card bg-white">
+      <div class="card-body d-flex flex-column">
+        <div class="product-card__badges mb-2">
+          <span class="badge bg-light text-dc-teal border product-card__category">{{ product.category.name }}</span>
+          {% if product.is_out_of_stock %}
+            <span class="badge bg-danger-subtle text-danger product-card__stock">Out of Stock</span>
+          {% elif product.is_low_stock %}
+            <span class="badge bg-warning-subtle text-warning-emphasis product-card__stock">Low Stock</span>
+          {% else %}
+            <span class="badge bg-success-subtle text-success product-card__stock">In Stock</span>
+          {% endif %}
+        </div>
+        <h6 class="fw-bold mb-1">{{ product.name }}</h6>
+        <p class="text-muted small mb-3">{{ product.dosage_or_pack }}</p>
+        <div class="mt-auto">
+          <div class="fs-5 fw-bold text-dc-teal mb-2">GH₵ {{ product.unit_price }}</div>
+          {% if not product.is_out_of_stock %}
+          <form method="post" action="{% url 'store:cart_add' product.id %}" class="js-cart-add">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-dc-emerald btn-sm w-100">
+              <i class="bi bi-plus-circle me-1"></i><span>Add to Order</span>
+            </button>
+            <div class="small mt-2 text-center" role="status" aria-live="polite" data-cart-feedback></div>
+          </form>
+          {% else %}
+          <button class="btn btn-secondary btn-sm w-100" disabled>Unavailable</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-light border text-center">No matching OTC products found.</div></div>
+  {% endfor %}
+</div>
+<script>
+  document.addEventListener('submit', async function (event) {
+    const form = event.target.closest('.js-cart-add');
+    if (!form) return;
+
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const buttonText = button.querySelector('span');
+    const feedback = form.querySelector('[data-cart-feedback]');
+    const originalText = buttonText.textContent;
+    button.disabled = true;
+    buttonText.textContent = 'Adding...';
+    feedback.textContent = '';
+    feedback.classList.remove('text-danger', 'text-success');
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        credentials: 'same-origin',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json',
+        },
+      });
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error('Unable to add this item right now. Please try again.');
+      }
+      if (!response.ok) {
+        throw new Error(result.error || 'Unable to add this item right now.');
+      }
+
+      document.getElementById('cart-count').textContent = result.cart_count;
+      feedback.textContent = result.message;
+      feedback.classList.add('text-success');
+    } catch (error) {
+      feedback.textContent = error.message || 'Unable to add this item right now.';
+      feedback.classList.add('text-danger');
+    } finally {
+      button.disabled = false;
+      buttonText.textContent = originalText;
+    }
+  });
+</script>
+{% endblock %}

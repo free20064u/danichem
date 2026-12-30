@@ -1,0 +1,43 @@
+{% extends 'base/staff_base.html' %}
+{% block title %}{{ title }} • Danis Chemicals{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div>
+    <h4 class="fw-bold text-dc-teal mb-1">{{ title }}</h4>
+    <p class="text-muted small mb-0">{{ description }}</p>
+  </div>
+  <a href="{% url 'orders:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+</div>
+
+<div class="card border-0 shadow-sm p-3 p-md-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Medicine</th>
+          <th>Category</th>
+          <th>Stock</th>
+          <th>Low Stock Threshold</th>
+          <th>Expiry Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td><strong>{{ product.name }}</strong><br><small class="text-muted">{{ product.dosage_or_pack }}</small></td>
+          <td>{{ product.category.name }}</td>
+          <td>{{ product.stock_quantity }}</td>
+          <td>{{ product.low_stock_threshold }}</td>
+          <td>{{ product.expiry_date }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">No items found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

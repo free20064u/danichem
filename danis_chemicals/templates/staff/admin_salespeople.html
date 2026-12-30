@@ -1,0 +1,63 @@
+{% extends 'base/staff_base.html' %}
+{% block title %}Salespeople • Danis Chemicals{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h4 class="fw-bold text-dc-teal mb-1">Salesperson Accounts</h4>
+  <p class="text-muted small mb-0">Register a salesperson. A temporary password is shown once and must be changed at first login.</p>
+</div>
+
+{% if created_salesperson %}
+<div class="alert alert-success">
+  <div class="fw-semibold">Account created for {{ created_salesperson.get_full_name|default:created_salesperson.email }}.</div>
+  <div class="mt-2">Email: <strong>{{ created_salesperson.email }}</strong></div>
+  <div class="mt-2">Temporary password (copy and share securely):</div>
+  <code class="d-inline-block bg-white border rounded p-2 mt-1 user-select-all">{{ temporary_password }}</code>
+  <div class="small mt-2">This password is only shown on this page. The salesperson will be required to set a new password after signing in.</div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold text-dc-teal mb-3">Register Salesperson</h5>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<div class="small text-danger mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+        <button type="submit" class="btn btn-dc-emerald w-100">
+          <i class="bi bi-person-plus me-1"></i>Create Salesperson Account
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold text-dc-teal mb-3">Registered Salespeople</h5>
+      <div class="list-group list-group-flush">
+        {% for salesperson in salespeople %}
+        <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-3">
+          <div>
+            <div class="fw-semibold">{{ salesperson.get_full_name|default:salesperson.username }}</div>
+            <div class="small text-muted">{{ salesperson.email }}</div>
+          </div>
+          {% if salesperson.is_active %}
+            <span class="badge bg-success-subtle text-success">Active</span>
+          {% else %}
+            <span class="badge bg-secondary-subtle text-secondary">Inactive</span>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="text-muted">No salesperson accounts have been registered.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

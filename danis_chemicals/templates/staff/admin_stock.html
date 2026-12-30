@@ -1,0 +1,134 @@
+{% extends 'base/staff_base.html' %}
+{% block title %}Stock Management • Danis Chemicals{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h4 class="fw-bold text-dc-teal mb-1">Stock Management</h4>
+  <p class="text-muted small mb-0">Select a medicine, then enter its price, opening quantity, and expiry.</p>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+    <h5 class="fw-bold text-dc-teal mb-0">Add Medicine Stock</h5>
+    <a href="{% url 'orders:admin_medicines' %}" class="small">Add or manage medicine details</a>
+  </div>
+  <form method="post" action="{% url 'orders:product_add' %}" class="add-stock-form">
+    {% csrf_token %}
+    <div class="add-stock-field">
+      <label class="form-label small fw-semibold">Medicine Name</label>
+      {{ product_form.medicine_name }}
+    </div>
+    <div class="add-stock-field">
+      <label class="form-label small fw-semibold">Unit Price</label>
+      {{ product_form.unit_price }}
+    </div>
+    <div class="add-stock-field">
+      <label class="form-label small fw-semibold">Opening Stock</label>
+      {{ product_form.stock_quantity }}
+    </div>
+    <div class="add-stock-field">
+      <label class="form-label small fw-semibold">Low Stock Alert At</label>
+      {{ product_form.low_stock_threshold }}
+    </div>
+    <div class="add-stock-field">
+      <label class="form-label small fw-semibold">Expiry Date</label>
+      {{ product_form.expiry_date }}
+    </div>
+    <div class="add-stock-action">
+      <button type="submit" class="btn btn-dc-emerald w-100">Add Stock</button>
+    </div>
+  </form>
+  {% if not has_medicine_names %}
+    <div class="alert alert-info mt-3 mb-0">
+      Add a medicine with its category and dosage first from <a href="{% url 'orders:admin_medicines' %}">Medicine Names</a>.
+    </div>
+  {% endif %}
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+    <h5 class="fw-bold text-dc-teal mb-0">Current Stock & Batch Restock</h5>
+    <form method="get" class="d-flex gap-2 stock-search-form" role="search">
+      <label class="visually-hidden" for="stock-search">Search current stock</label>
+      <input
+        type="search"
+        id="stock-search"
+        name="q"
+        value="{{ stock_query }}"
+        class="form-control"
+        placeholder="Search medicine, dosage, or category..."
+      >
+      <button type="submit" class="btn btn-dc-emerald flex-shrink-0">
+        <i class="bi bi-search me-1"></i>Search
+      </button>
+      {% if stock_query %}
+        <a href="{% url 'orders:admin_stock' %}" class="btn btn-outline-secondary flex-shrink-0">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-light">
+        <tr><th>Medicine</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry Date</th><th>Quick Batch Restock</th></tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td><strong>{{ product.name }}</strong><br><small class="text-muted">{{ product.dosage_or_pack }}</small></td>
+          <td>{{ product.category.name }}</td>
+          <td class="fw-bold">GH₵ {{ product.unit_price }}</td>
+          <td>
+            {% if product.is_low_stock or product.is_out_of_stock %}
+              <span class="badge bg-warning text-dark">{{ product.stock_quantity }} pcs</span>
+            {% else %}
+              <span class="badge bg-success-subtle text-success">{{ product.stock_quantity }} pcs</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if product.is_expired %}<span class="badge bg-danger">Expired: {{ product.expiry_date }}</span>
+            {% elif product.is_near_expiry %}<span class="badge bg-warning text-dark">{{ product.expiry_date }}</span>
+            {% else %}{{ product.expiry_date }}{% endif %}
+          </td>
+          <td>
+            <form method="post" action="{% url 'orders:product_restock' product.id %}" class="d-flex gap-1">
+              {% csrf_token %}
+              <input type="number" name="unit_price" value="{{ product.unit_price }}" min="0" step="0.01" class="form-control form-control-sm stock-restock-price-input" required aria-label="New unit price">
+              <input type="number" name="quantity_added" min="1" placeholder="+Qty" class="form-control form-control-sm stock-quantity-input" required>
+              <input type="date" name="batch_expiry_date" value="{{ product.expiry_date|date:'Y-m-d' }}" class="form-control form-control-sm stock-expiry-input" required>
+              <button type="submit" class="btn btn-outline-success btn-sm">Restock</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">{% if stock_query %}No current stock matches "{{ stock_query }}".{% else %}No stock has been entered yet.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if products.paginator.num_pages > 1 %}
+  <nav class="mt-3" aria-label="Stock list pages">
+    <ul class="pagination pagination-sm justify-content-center mb-0">
+    {% if products.has_previous %}
+    <li class="page-item">
+      <a class="page-link" href="?{% if stock_query %}q={{ stock_query|urlencode }}&amp;{% endif %}page={{ products.previous_page_number }}" aria-label="Previous page">Previous</a>
+    </li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+    {% endif %}
+    {% for page_number in products.paginator.page_range %}
+    <li class="page-item {% if products.number == page_number %}active{% endif %}">
+      <a class="page-link" href="?{% if stock_query %}q={{ stock_query|urlencode }}&amp;{% endif %}page={{ page_number }}" {% if products.number == page_number %}aria-current="page"{% endif %}>{{ page_number }}</a>
+    </li>
+    {% endfor %}
+    {% if products.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="?{% if stock_query %}q={{ stock_query|urlencode }}&amp;{% endif %}page={{ products.next_page_number }}" aria-label="Next page">Next</a>
+    </li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">Next</span></li>
+    {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

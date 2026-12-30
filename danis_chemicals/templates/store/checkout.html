@@ -1,0 +1,59 @@
+<!-- templates/store/checkout.html -->
+{% extends 'base/public_base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm p-4">
+      <h4 class="fw-bold text-dc-teal mb-3">Customer & Payment Details</h4>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Full Name</label>
+            {{ form.customer_name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Phone / WhatsApp Number</label>
+            {{ form.customer_phone }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Delivery or Pickup</label>
+            {{ form.fulfillment_type }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Payment Method</label>
+            {{ form.payment_method }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Delivery Address / Landmark</label>
+            {{ form.delivery_address }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Mobile Money Number (If paying via MoMo)</label>
+            {{ form.momo_number }}
+            <div class="form-text">Official Shop MoMo: <strong>{{ momo_merchant_number }}</strong></div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-dc-emerald btn-lg w-100 mt-4">
+          Confirm Order • GH₵ {{ cart_total }}
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold text-dc-teal mb-3">Order Summary</h5>
+      {% for item in cart_items %}
+        <div class="d-flex justify-content-between border-bottom py-2 small">
+          <span>{{ item.product.name }} × {{ item.quantity }}</span>
+          <span class="fw-semibold">GH₵ {{ item.subtotal }}</span>
+        </div>
+      {% endfor %}
+      <div class="d-flex justify-content-between pt-3 fs-5 fw-bold text-dc-teal">
+        <span>Total</span>
+        <span>GH₵ {{ cart_total }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

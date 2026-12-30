@@ -1,0 +1,59 @@
+<!-- templates/store/about.html -->
+{% extends 'base/public_base.html' %}
+{% block title %}Location & Hours • Danis Chemicals{% endblock %}
+
+{% block content %}
+<div class="dc-hero p-4 p-md-5 mb-4">
+  <h1 class="fw-bold mb-2">About Danis Chemicals</h1>
+  <p class="mb-0 opacity-90">Your neighborhood Over-the-Counter pharmacy providing genuine medications, first-aid essentials, and dependable care.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm p-4 h-100">
+      <h4 class="fw-bold text-dc-teal mb-3"><i class="bi bi-clock-history me-2"></i>Operating Hours & Contact</h4>
+      <ul class="list-group list-group-flush mb-4">
+        <li class="list-group-item px-0 d-flex justify-content-between">
+          <span class="text-muted">Monday – Saturday</span>
+          <span class="fw-semibold">7:00 AM – 9:00 PM</span>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between">
+          <span class="text-muted">Sunday</span>
+          <span class="fw-semibold">1:00 PM – 8:00 PM</span>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between">
+          <span class="text-muted">Phone / Counter Line</span>
+          <a href="tel:{{ shop_phone }}" class="fw-semibold text-dc-teal text-decoration-none">{{ shop_phone }}</a>
+        </li>
+        <li class="list-group-item px-0 d-flex justify-content-between">
+          <span class="text-muted">Accepted Payments</span>
+          <span class="fw-semibold">Cash, Mobile Money & Pay on Delivery</span>
+        </li>
+      </ul>
+      <div class="d-flex flex-wrap gap-2 mt-auto">
+        <a href="https://wa.me/{{ shop_whatsapp }}" target="_blank" class="btn btn-dc-emerald">
+          <i class="bi bi-whatsapp me-1"></i>Chat on WhatsApp
+        </a>
+        <a href="{% url 'store:catalog' %}" class="btn btn-outline-secondary">Browse OTC Catalog</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm p-4 h-100">
+      <h4 class="fw-bold text-dc-teal mb-3"><i class="bi bi-geo-alt-fill me-2"></i>Shop Location</h4>
+      <p class="text-muted mb-3">
+        Visit our counter for in-store pickup or quick OTC consultations, or place your order online for same-day local dispatch.
+      </p>
+      <div class="bg-light border rounded p-4 text-center my-auto">
+        <i class="bi bi-shop fs-1 text-dc-teal d-block mb-2"></i>
+        <h6 class="fw-bold mb-1">Danis Chemicals Retail Pharmacy</h6>
+        <p class="small text-muted mb-3">Main High Street • Community Commercial Center</p>
+        <a href="https://maps.google.com/?q=Danis+Chemicals" target="_blank" class="btn btn-outline-success btn-sm">
+          <i class="bi bi-map me-1"></i>Open in Google Maps
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

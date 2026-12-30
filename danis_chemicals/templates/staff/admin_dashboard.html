@@ -1,0 +1,120 @@
+<!-- templates/staff/admin_dashboard.html -->
+{% extends 'base/staff_base.html' %}
+{% block title %}Executive & Inventory Portal • Danis Chemicals{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+  <header class="admin-dashboard__header mb-4">
+    <div>
+      <p class="admin-dashboard__eyebrow mb-1">Executive portal</p>
+      <h1 class="h3 fw-bold mb-1 text-dc-teal">Dashboard overview</h1>
+      <p class="text-muted mb-0">Monitor today's sales and inventory at a glance.</p>
+    </div>
+  </header>
+
+  <div class="row g-3 mb-4 admin-dashboard__metrics">
+    <div class="col-6 col-xl-3">
+      <a class="admin-dashboard__metric admin-dashboard__card admin-dashboard__link h-100" href="{% url 'orders:admin_reports' %}" aria-label="View sales reports for today's revenue">
+        <div class="admin-dashboard__metric-icon text-dc-teal">
+          <i class="bi bi-currency-dollar"></i>
+        </div>
+        <div>
+          <div class="admin-dashboard__metric-label">Today's Revenue</div>
+          <div class="admin-dashboard__metric-value">
+            <span data-count-up="{{ today_total }}" data-count-prefix="GH₵ ">{{ today_total }}</span>
+          </div>
+          <span class="admin-dashboard__metric-link">View sales reports <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-xl-3">
+      <a class="admin-dashboard__metric admin-dashboard__card admin-dashboard__link h-100" href="{% url 'orders:admin_reports' %}" aria-label="View sales reports by channel">
+        <div class="admin-dashboard__metric-icon text-success">
+          <i class="bi bi-reception-4"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="admin-dashboard__metric-label">Sales Channels</div>
+          <div class="admin-dashboard__channel-row">
+            <span>Walk-In</span>
+            <strong><span data-count-up="{{ walkin_total }}" data-count-prefix="GH₵ ">{{ walkin_total }}</span></strong>
+          </div>
+          <div class="admin-dashboard__channel-row text-success">
+            <span>Online</span>
+            <strong><span data-count-up="{{ online_total }}" data-count-prefix="GH₵ ">{{ online_total }}</span></strong>
+          </div>
+          <span class="admin-dashboard__metric-link">View sales reports <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-xl-3">
+      <a class="admin-dashboard__metric admin-dashboard__card admin-dashboard__link h-100" href="{% url 'orders:admin_low_stock_alerts' %}">
+        <div class="admin-dashboard__metric-icon text-warning-emphasis">
+          <i class="bi bi-box-seam"></i>
+        </div>
+        <div>
+          <div class="admin-dashboard__metric-label">Low Stock</div>
+          <div class="admin-dashboard__metric-value">
+            <span
+              class="badge admin-dashboard__low-stock-badge"
+              data-count-up="{{ low_stock_count }}"
+              data-count-suffix=" items"
+            >{{ low_stock_count }} items</span>
+          </div>
+          <span class="admin-dashboard__metric-link">Review inventory <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-xl-3">
+      <a class="admin-dashboard__metric admin-dashboard__card admin-dashboard__link h-100" href="{% url 'orders:admin_near_expiry_alerts' %}">
+        <div class="admin-dashboard__metric-icon text-danger">
+          <i class="bi bi-calendar-x"></i>
+        </div>
+        <div>
+          <div class="admin-dashboard__metric-label">Near Expiry</div>
+          <div class="admin-dashboard__metric-value text-danger">
+            <span data-count-up="{{ near_expiry_count }}" data-count-suffix=" items">{{ near_expiry_count }} items</span>
+          </div>
+          <span class="admin-dashboard__metric-link">Next 90 days <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center justify-content-between mb-3 admin-dashboard__section-heading">
+    <h2 class="h6 fw-bold mb-0">Quick actions</h2>
+    <span class="text-muted small">Inventory management</span>
+  </div>
+  <div class="row g-3 admin-dashboard__actions">
+    <div class="col-md-4">
+      <a class="admin-dashboard__action admin-dashboard__card admin-dashboard__link h-100" href="{% url 'orders:admin_categories' %}">
+        <div class="admin-dashboard__action-icon"><i class="bi bi-folder-plus"></i></div>
+        <div>
+          <h5>Manage Categories</h5>
+          <p>Create and organize inventory categories.</p>
+        </div>
+        <i class="bi bi-chevron-right admin-dashboard__action-arrow"></i>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a class="admin-dashboard__action admin-dashboard__card admin-dashboard__link h-100" href="{% url 'orders:admin_medicines' %}">
+        <div class="admin-dashboard__action-icon"><i class="bi bi-capsule"></i></div>
+        <div>
+          <h5>Manage Medicine Names</h5>
+          <p>Add names to the medicine selector.</p>
+        </div>
+        <i class="bi bi-chevron-right admin-dashboard__action-arrow"></i>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a class="admin-dashboard__action admin-dashboard__card admin-dashboard__link h-100" href="{% url 'orders:admin_stock' %}">
+        <div class="admin-dashboard__action-icon"><i class="bi bi-box-seam"></i></div>
+        <div>
+          <h5>Manage Stock</h5>
+          <p>Add stock and record batch restocks.</p>
+        </div>
+        <i class="bi bi-chevron-right admin-dashboard__action-arrow"></i>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

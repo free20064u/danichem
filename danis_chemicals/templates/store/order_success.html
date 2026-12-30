@@ -1,0 +1,51 @@
+<!-- templates/store/order_success.html -->
+{% extends 'base/public_base.html' %}
+{% block title %}Order Confirmed • Danis Chemicals{% endblock %}
+
+{% block content %}
+<div class="mx-auto order-success">
+  <div class="card border-0 shadow-sm p-4 p-md-5 text-center">
+    <div class="mb-3">
+      <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fs-6">
+        <i class="bi bi-check-circle-fill me-1"></i>Order Received
+      </span>
+    </div>
+    <h3 class="fw-bold text-dc-teal mb-1">Thank You, {{ order.customer_name }}!</h3>
+    <p class="text-muted mb-4">Your order reference is <strong class="text-dark">{{ order.reference }}</strong>.</p>
+
+    {% if order.payment_method == 'MOMO' %}
+    <div class="alert alert-warning text-start small mb-4">
+      <h6 class="fw-bold mb-1"><i class="bi bi-phone me-1"></i>Mobile Money Payment Instructions</h6>
+      <p class="mb-1">Please send <strong>GH₵ {{ order.total_amount }}</strong> to <strong>{{ momo_merchant_number }}</strong> using reference <strong>{{ order.reference }}</strong>.</p>
+      <p class="mb-0">Our counter staff will verify payment and prepare your items immediately.</p>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-start small mb-4">
+      <h6 class="fw-bold mb-1"><i class="bi bi-cash-coin me-1"></i>Pay on Delivery / In-Store Pickup</h6>
+      <p class="mb-0">Please have <strong>GH₵ {{ order.total_amount }}</strong> ready upon {{ order.get_fulfillment_type_display|lower }}.</p>
+    </div>
+    {% endif %}
+
+    <div class="border rounded p-3 text-start mb-4 bg-light">
+      <h6 class="fw-bold text-dc-teal mb-2">Ordered Items</h6>
+      {% for item in order.items.all %}
+      <div class="d-flex justify-content-between small py-1 border-bottom">
+        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+        <span class="fw-semibold">GH₵ {{ item.subtotal }}</span>
+      </div>
+      {% endfor %}
+      <div class="d-flex justify-content-between fw-bold pt-2 text-dc-teal">
+        <span>Total Payable</span>
+        <span>GH₵ {{ order.total_amount }}</span>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+      <a href="{{ whatsapp_url }}" target="_blank" class="btn btn-dc-emerald">
+        <i class="bi bi-whatsapp me-1"></i>Notify Shop on WhatsApp
+      </a>
+      <a href="{% url 'store:catalog' %}" class="btn btn-outline-secondary">Back to Catalog</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
